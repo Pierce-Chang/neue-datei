@@ -33,3 +33,7 @@ Beim ersten Mal in Schreibtisch, Dokumente oder Downloads kann macOS nach Erlaub
 ## Entfernen
 
 `~/Applications/Neue Datei.app` in den Papierkorb legen.
+
+## Lizenz
+
+MIT, siehe [LICENSE](LICENSE).
