@@ -39,6 +39,14 @@ if [[ "${1:-}" == "--install" ]]; then
   done
   pluginkit -mA -i local.pierce.neuedatei.finder | grep -q neuedatei \
     || { echo "Erweiterung wurde nicht angemeldet"; exit 1; }
-  pkill -x NeueDateiFinder || true   # Finder startet die neue Fassung selbst
+  # Finder startet eine beendete Erweiterung nicht von selbst neu. War sie eingeschaltet, kurz aus- und
+  # wieder einschalten. Eine ausgeschaltete bleibt aus.
+  pkill -x NeueDateiFinder || true
+  if pluginkit -m -i local.pierce.neuedatei.finder | grep -q '^+'; then
+    pluginkit -e ignore -i local.pierce.neuedatei.finder; sleep 1
+    pluginkit -e use -i local.pierce.neuedatei.finder; sleep 2
+    pgrep -x NeueDateiFinder >/dev/null && echo "Erweiterung neu gestartet" \
+      || echo "Erweiterung startet nicht von selbst: killall Finder"
+  fi
   echo "Installiert: $INST"
 fi

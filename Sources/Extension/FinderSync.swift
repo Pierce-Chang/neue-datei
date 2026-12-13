@@ -8,8 +8,28 @@ final class FinderSyncErweiterung: FIFinderSync {
 
     override init() {
         super.init()
-        // "/" deckt alle Ordner ab, auch externe Laufwerke unter /Volumes.
-        FIFinderSyncController.default().directoryURLs = [URL(fileURLWithPath: "/", isDirectory: true)]
+        laufwerkeAnmelden()
+        let zentrale = NSWorkspace.shared.notificationCenter
+        for name in [NSWorkspace.didMountNotification, NSWorkspace.didUnmountNotification,
+                     NSWorkspace.didRenameVolumeNotification] {
+            zentrale.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                self?.laufwerkeAnmelden()
+            }
+        }
+    }
+
+    /// "/" deckt nur das Startvolume ab. USB-Sticks, externe Platten und Netzlaufwerke muss die Erweiterung
+    /// einzeln anmelden, auch solche, die erst später eingesteckt werden.
+    private func laufwerkeAnmelden() {
+        let laufwerke = FileManager.default.mountedVolumeURLs(includingResourceValuesForKeys: nil,
+                                                              options: .skipHiddenVolumes) ?? []
+        FIFinderSyncController.default().directoryURLs =
+            Set(laufwerke + [URL(fileURLWithPath: "/", isDirectory: true)])
+        log.info("Laufwerke angemeldet: \(laufwerke.count, privacy: .public)")
+    }
+
+    override func beginObservingDirectory(at url: URL) {
+        log.debug("Ordner sichtbar: \(url.path, privacy: .private)")
     }
 
     override func menu(for menuKind: FIMenuKind) -> NSMenu? {

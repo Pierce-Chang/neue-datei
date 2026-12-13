@@ -19,3 +19,10 @@
 - 2026-12-13: `pluginkit -a` direkt nach `lsregister` lief ins Leere (keine Meldung, exit 0), daher die Schleife.
 - 2026-12-13: `showExtensionManagementInterface()` ist asynchron. Endet die App direkt danach, öffnet sich nichts,
   daher wartet `einstellungenOeffnen()`. Testen: App mit `--einstellungen` starten (Systemeinstellungen vorher zu).
+- 2026-12-13: `directoryURLs = ["/"]` gilt nur für das Startvolume. Externe Laufwerke einzeln anmelden und bei
+  Mount/Unmount/Umbenennen auffrischen (`laufwerkeAnmelden()`).
+- 2026-12-13: Finder startet eine beendete Erweiterung nicht neu. `build.sh --install` schaltet sie deshalb kurz aus
+  und ein, aber nur, wenn sie vorher eingeschaltet war.
+- Testen ohne Stick: `hdiutil create -size 40m -fs "MS-DOS" -volname NDTEST x.dmg`, einhängen, Ordner öffnen, dazu
+  `/usr/bin/log stream --level debug --predicate 'subsystem == "local.pierce.neuedatei"'` (in zsh ist `log` ein
+  eigener Befehl, daher der volle Pfad).
